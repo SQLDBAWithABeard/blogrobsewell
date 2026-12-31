@@ -1,0 +1,33 @@
+{{- /*
+  slide — one photo inside a {{< carousel >}}.
+    src      path under content/, e.g. "assets/uploads/2026/12/photo.jpg"
+    alt      alt text (required)
+    caption  optional visible caption
+  The photo is auto-rotated from its EXIF orientation, resized (which also strips
+  EXIF/GPS data) and linked to a larger copy of itself.
+*/ -}}
+{{- $src := .Get "src" -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- if not $alt -}}{{- errorf "slide: missing alt text for %q in %s" $src .Position -}}{{- end -}}
+{{- $img := site.Home.Resources.GetMatch $src -}}
+{{- if not $img -}}{{- errorf "slide: image %q not found in %s" $src .Position -}}{{- end -}}
+{{- $oriented := $img.Filter images.AutoOrient -}}
+{{- $small := $oriented.Fit "800x800 q80 jpg" -}}
+{{- $medium := $oriented.Fit "1400x1400 q80 jpg" -}}
+{{- /* Photos already web-sized are linked as they are, so they are not compressed twice. */ -}}
+{{- $full := $img -}}
+{{- if or (gt $img.Width 2400) (gt $img.Height 2400) -}}{{- $full = $oriented.Fit "2400x2400 q85 jpg" -}}{{- end -}}
+<li class="carousel__slide">
+    <figure>
+        <a href="{{ $full.RelPermalink }}" target="_blank" rel="noopener">
+            <img src="{{ $medium.RelPermalink }}"
+                srcset="{{ $small.RelPermalink }} {{ $small.Width }}w, {{ $medium.RelPermalink }} {{ $medium.Width }}w"
+                sizes="(min-width: 1024px) 760px, 100vw"
+                width="{{ $medium.Width }}" height="{{ $medium.Height }}"
+                loading="lazy" decoding="async"
+                alt="{{ $alt }}">
+        </a>
+        {{- with $caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end -}}
+    </figure>
+</li>

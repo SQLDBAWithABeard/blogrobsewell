@@ -894,3 +894,91 @@ select:focus-visible,
     a:hover { color: var(--accent); }
     &::before { content: "⎇ "; color: var(--accent); }
 }
+
+/* Photo carousel — {{< carousel >}} / {{< slide >}} shortcodes.
+   Scroll-snap track, so it swipes and scrolls with no JavaScript. */
+.carousel {
+    margin: 2.4rem 0;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--surface-2);
+    overflow: hidden;
+
+    &__track {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        &:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    }
+    &__slide {
+        flex: 0 0 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        &::before, &::marker { content: none; }
+
+        figure {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            margin: 0;
+        }
+        a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: unquote("min(70vh, 56rem)");
+            background: #100e09;                   /* photos sit on the same near-black as code blocks, in both schemes */
+        }
+        img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 0;
+        }
+        figcaption {
+            margin: 0;
+            padding: 10px 16px 0;
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: var(--muted);
+            text-align: center;
+        }
+    }
+    &__bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 10px 16px;
+        font-family: var(--code-font-family);
+        font-size: 1.3rem;
+        color: var(--faint);
+        &[hidden] { display: none; }
+    }
+    &__count { min-width: 7ch; text-align: center; }
+    &__btn {
+        min-width: 44px;
+        min-height: 36px;
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        background: var(--surface);
+        color: var(--ink);
+        font: inherit;
+        font-size: 1.6rem;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+        &:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+        &:disabled { opacity: 0.4; cursor: default; }
+    }
+}
