@@ -1,0 +1,57 @@
+{{- /*
+  carousel — a swipeable photo carousel. Wrap {{< slide >}} shortcodes:
+
+    {{< carousel label="2026 in photos" >}}
+    {{< slide src="assets/uploads/2026/12/photo.jpg" alt="Describe the photo" caption="Optional" >}}
+    {{< /carousel >}}
+
+  Works without JavaScript (scroll / swipe / arrow keys); the script only adds the
+  previous / next buttons and the "3 / 13" counter.
+*/ -}}
+{{- $label := .Get "label" | default "Photo carousel" -}}
+<div class="carousel" role="region" aria-roledescription="carousel" aria-label="{{ $label }}">
+    <ul class="carousel__track" tabindex="0">
+        {{- .Inner -}}
+    </ul>
+    <div class="carousel__bar" hidden>
+        <button type="button" class="carousel__btn" data-carousel-prev aria-label="Previous photo">&larr;</button>
+        <span class="carousel__count" aria-live="polite"></span>
+        <button type="button" class="carousel__btn" data-carousel-next aria-label="Next photo">&rarr;</button>
+    </div>
+</div>
+{{- if not (.Page.Store.Get "carouselScript") -}}
+{{- .Page.Store.Set "carouselScript" true }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.carousel').forEach(function (carousel) {
+        var track = carousel.querySelector('.carousel__track');
+        var slides = track.querySelectorAll('.carousel__slide');
+        var bar = carousel.querySelector('.carousel__bar');
+        var count = carousel.querySelector('.carousel__count');
+        var prev = carousel.querySelector('[data-carousel-prev]');
+        var next = carousel.querySelector('[data-carousel-next]');
+        if (slides.length < 2) return;
+        var current = 0;
+        function show(i) {
+            current = i;
+            count.textContent = (i + 1) + ' / ' + slides.length;
+            prev.disabled = i === 0;
+            next.disabled = i === slides.length - 1;
+        }
+        function go(i) {
+            i = Math.max(0, Math.min(slides.length - 1, i));
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            track.scrollTo({ left: slides[i].offsetLeft - track.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+        }
+        prev.addEventListener('click', function () { go(current - 1); });
+        next.addEventListener('click', function () { go(current + 1); });
+        track.addEventListener('scroll', function () {
+            var i = Math.round(track.scrollLeft / track.clientWidth);
+            if (i !== current) show(Math.max(0, Math.min(slides.length - 1, i)));
+        }, { passive: true });
+        bar.hidden = false;
+        show(0);
+    });
+});
+</script>
+{{- end -}}
